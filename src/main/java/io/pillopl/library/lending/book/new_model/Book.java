@@ -22,6 +22,25 @@ public class Book {
         this.state = new AvailableState(this, branch);
     }
 
+    private Book(BookId bookId, BookType bookType, BookState state, Version version) {
+        this.bookId = bookId;
+        this.bookType = bookType;
+        this.state = state;
+        this.version = version;
+    }
+
+    public static Book reconstitute(BookId bookId, BookType bookType, String stateName,
+                                     LibraryBranchId branch, PatronId patronId, Instant holdTill, Version version) {
+        Book book = new Book(bookId, bookType, null, version);
+        book.state = switch (stateName) {
+            case "AVAILABLE" -> new AvailableState(book, branch);
+            case "ON_HOLD" -> new OnHoldState(book, branch, patronId, holdTill);
+            case "CHECKED_OUT" -> new CheckedOutState(book, branch, patronId);
+            default -> throw new IllegalArgumentException("Unknown state: " + stateName);
+        };
+        return book;
+    }
+
     // State transition methods
     public void placeOnHold(PatronId patronId, LibraryBranchId branchId, Instant holdTill) {
         if (state.canBePutOnHold(patronId)) {
