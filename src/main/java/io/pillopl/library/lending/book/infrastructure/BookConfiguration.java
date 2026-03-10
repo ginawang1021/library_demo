@@ -25,4 +25,9 @@ public class BookConfiguration {
     BookDatabaseRepository bookDatabaseRepository(JdbcTemplate jdbcTemplate) {
         return new BookDatabaseRepository(jdbcTemplate);
     }
+
+    @Bean
+    NewModelBookDatabaseRepository newModelBookDatabaseRepository(JdbcTemplate jdbcTemplate) {
+        return new NewModelBookDatabaseRepository(jdbcTemplate);
+    }
 }
